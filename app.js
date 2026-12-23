@@ -117,6 +117,41 @@ app.post("/cart/add/:id", (req, res) => {
     res.redirect("/cart");
   });
 });
+// Update Cart Quantity (+ / -)
+app.post("/cart/update/:id", (req, res) => {
+  const productId = Number(req.params.id);
+  const change = Number(req.body.change);
+
+  const cart = req.session.cart || [];
+
+  const product = cart.find((item) => Number(item.id) === productId);
+
+  if (product) {
+    product.quantity += change;
+
+    if (product.quantity <= 0) {
+      req.session.cart = cart.filter((item) => Number(item.id) !== productId);
+    }
+  }
+
+  res.redirect("/cart");
+});
+
+// Set Cart Quantity
+app.post("/cart/quantity/:id", (req, res) => {
+  const productId = Number(req.params.id);
+  const quantity = Number(req.body.quantity);
+
+  const cart = req.session.cart || [];
+
+  const product = cart.find((item) => Number(item.id) === productId);
+
+  if (product && Number.isInteger(quantity) && quantity > 0) {
+    product.quantity = quantity;
+  }
+
+  res.redirect("/cart");
+});
 
 //Remove Route
 app.post("/cart/remove/:id", (req, res) => {
@@ -129,32 +164,48 @@ app.post("/cart/remove/:id", (req, res) => {
   res.redirect("/cart");
 });
 
-//Register Route
+// Register Route
 app.get("/register", (req, res) => {
   res.render("register");
 });
+
 app.post("/register", async (req, res) => {
   const { name, email, password } = req.body;
 
   try {
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // Check if email already exists
+    const checkSql = "SELECT id FROM users WHERE email = ?";
 
-    const sql = `
-            INSERT INTO users (name, email, password)
-            VALUES (?, ?, ?)
-        `;
-
-    connection.query(sql, [name, email, hashedPassword], (err) => {
+    connection.query(checkSql, [email], async (err, results) => {
       if (err) {
-        console.log("Registration error:", err);
-        return res.send("Registration failed.");
+        console.log(err);
+        return res.status(500).send("Something went wrong.");
       }
 
-      res.redirect("/login");
+      if (results.length > 0) {
+        return res.send("Email already registered. Please login.");
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      const sql = `
+                INSERT INTO users (name, email, password)
+                VALUES (?, ?, ?)
+            `;
+
+      connection.query(sql, [name, email, hashedPassword], (err) => {
+        if (err) {
+          console.log("Registration error:", err);
+          return res.status(500).send("Registration failed.");
+        }
+
+        res.redirect("/login");
+      });
     });
   } catch (error) {
     console.log(error);
-    res.send("Something went wrong.");
+    res.status(500).send("Something went wrong.");
   }
 });
 

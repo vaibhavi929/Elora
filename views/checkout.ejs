@@ -1,98 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | ÉLORA</title>
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Checkout - E-Shop</title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
 
-    <div class="container mt-5">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg elora-navbar">
+        <div class="container">
+            <a class="navbar-brand elora-logo" href="/">ÉLORA</a>
 
-        <h1>Checkout</h1>
-
-        <div class="card mt-4">
-
-            <div class="card-body">
-
-                <h4>Customer Details</h4>
-
-                <p>
-                    Name: <%= user.name %>
-                </p>
-
-                <p>
-                    Email: <%= user.email %>
-                </p>
-
+            <div class="ms-auto d-flex gap-3 align-items-center">
+                <a href="/products" class="nav-link">Continue Shopping</a>
+                <a href="/cart" class="nav-link">Bag</a>
             </div>
+        </div>
+    </nav>
 
+    <!-- Checkout Section -->
+    <section class="container py-5">
+
+        <div class="text-center mb-5">
+            <p class="text-uppercase text-muted small">Almost yours</p>
+            <h1 class="display-5">Checkout</h1>
+            <p class="text-muted">Review your details before placing your order.</p>
         </div>
 
+        <div class="row g-4 justify-content-center">
 
-        <div class="card mt-4">
+            <!-- Customer Details -->
+            <div class="col-lg-5">
+                <div class="checkout-card h-100">
+                    <h4 class="mb-4">Customer Details</h4>
 
-            <div class="card-body">
+                    <p class="mb-3">
+                        <span class="text-muted">Name</span><br>
+                        <strong><%= user.name %></strong>
+                    </p>
 
-                <h4>Order Summary</h4>
+                    <p class="mb-0">
+                        <span class="text-muted">Email</span><br>
+                        <strong><%= user.email %></strong>
+                    </p>
+                </div>
+            </div>
 
-                <% cart.forEach(product => { %>
+            <!-- Order Summary -->
+            <div class="col-lg-5">
+                <div class="checkout-card">
 
-                    <div class="mb-3">
+                    <h4 class="mb-4">Order Summary</h4>
 
+                    <% cart.forEach(product => { %>
+                        <div class="d-flex justify-content-between gap-3 mb-3">
+                            <div>
+                                <strong><%= product.name %></strong>
+                                <p class="text-muted small mb-0">
+                                    Quantity: <%= product.quantity %>
+                                </p>
+                            </div>
+
+                            <strong>
+                                ₹<%= (Number(product.price) * Number(product.quantity)).toLocaleString("en-IN") %>
+                            </strong>
+                        </div>
+                    <% }) %>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Total</strong>
                         <strong>
-                            <%= product.name %>
+                            ₹<%= Number(total).toLocaleString("en-IN") %>
                         </strong>
-
-                        <p>
-                            Quantity: <%= product.quantity %>
-                        </p>
-
-                        <p>
-                            ₹<%= product.price * product.quantity %>
-                        </p>
-
                     </div>
 
-                <% }) %>
+                    <form action="/place-order" method="POST">
+                        <button type="submit" class="checkout-btn">
+                            Place Order
+                        </button>
+                    </form>
 
-
-                <hr>
-
-                <h4>
-                    Total: ₹<%= total %>
-                </h4>
-
-
-                <form action="/place-order" method="POST">
-
-                    <button
-                        type="submit"
-                        class="btn btn-success mt-3"
-                    >
-                        Place Order
-                    </button>
-
-                </form>
-
+                </div>
             </div>
 
         </div>
+    </section>
 
-    </div>
+    <!-- Footer -->
+    <footer class="elora-footer text-center py-4">
+        <p class="mb-0">© 2026 ÉLORA. Curated for everyday living.</p>
+    </footer>
 
 </body>
-
 </html>

@@ -1,124 +1,285 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <title>Shopping Bag | ÉLORA</title>
 
-    <title>Cart - E-Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 
 <body>
 
-    <nav class="navbar navbar-dark bg-dark">
-
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg elora-navbar">
         <div class="container">
 
-            <a class="navbar-brand" href="/">
-                E-Shop
-            </a>
-            <a class="nav-link text-white" href="/">
-                Home
-            </a>
-            <a class="nav-link text-white" href="/products">
-                Products
-            </a>
+            <a class="navbar-brand elora-logo" href="/">ÉLORA.</a>
 
+            <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">Shop</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">Collections</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Discover</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-3">
+                    <a href="/cart" class="nav-link active">Bag</a>
+
+                    <% if (user) { %>
+                        <a href="/my-orders" class="nav-link">My Orders</a>
+                        <a href="/logout" class="nav-link">Logout</a>
+                    <% } else { %>
+                        <a href="/login" class="nav-link">Login</a>
+                        <a href="/register" class="btn elora-dark-btn">Join Us</a>
+                    <% } %>
+                </div>
+
+            </div>
         </div>
-
     </nav>
 
 
-    <div class="container mt-5">
-
-        <h1>Shopping Cart</h1>
-
-
-        <% if (cart.length === 0) { %>
-
-            <div class="alert alert-info mt-4">
-                Your cart is empty.
-            </div>
-
-        <% } else { %>
+    <!-- CART HEADER -->
+    <section class="cart-hero">
+        <div class="container">
+            <p class="shop-subtitle">YOUR SELECTION</p>
+            <h1>Shopping <span>Bag.</span></h1>
+            <p>Beautiful choices, all in one place.</p>
+        </div>
+    </section>
 
 
-            <% cart.forEach(product => { %>
+    <!-- CART CONTENT -->
+    <section class="elora-cart-section">
 
-                <div class="card mb-3">
+        <div class="container">
 
-                    <div class="card-body">
+            <% if (cart.length === 0) { %>
 
-                        <h5>
-                            <%= product.name %>
-                        </h5>
+                <div class="empty-cart">
 
-                        <p>
-                            ₹<%= product.price %>
-                        </p>
+                    <div class="empty-cart-icon">✧</div>
 
-                        <p>
-                            Quantity:
-                            <%= product.quantity %>
-                        </p>
+                    <h2>Your bag is waiting.</h2>
 
-                        <p>
-                            Subtotal:
-                            ₹<%= product.price * product.quantity %>
-                        </p>
+                    <p>
+                        Looks like you haven't added anything yet.
+                        Explore our collection and find something beautiful.
+                    </p>
+
+                    <a href="/products" class="btn elora-add-btn">
+                        Explore Collection →
+                    </a>
+
+                </div>
+
+            <% } else { %>
+
+                <div class="row g-5">
+
+                    <!-- CART ITEMS -->
+                    <div class="col-lg-8">
+
+                        <div class="cart-heading">
+                            <h2>Your Items</h2>
+                            <span><%= cart.length %> items</span>
+                        </div>
+
+                        <% cart.forEach(product => { %>
+
+                            <div class="elora-cart-item">
+
+                                <div class="cart-item-image">
+
+                                    <% if (product.image) { %>
+                                        <img
+                                            src="/images/<%= product.image %>"
+                                            alt="<%= product.name %>"
+                                        >
+                                    <% } else { %>
+                                        <div class="cart-placeholder">ÉLORA.</div>
+                                    <% } %>
+
+                                </div>
+
+                                <div class="cart-item-details">
+
+                                    <h3><%= product.name %></h3>
+
+                                    <p class="cart-item-description">
+                                        <%= product.description || "Selected with care by ÉLORA." %>
+                                    </p>
+                                    <div class="cart-quantity">
+                                        <span>Quantity</span>
+
+                                        <div class="quantity-control">
+
+                                            <form action="/cart/update/<%= product.id %>" method="POST">
+                                                <input type="hidden" name="change" value="-1">
+                                                <button type="submit">−</button>
+                                            </form>
+
+                                           <strong><%= product.quantity %></strong>
+
+                                            <form action="/cart/update/<%= product.id %>" method="POST">
+                                                <input type="hidden" name="change" value="1">
+                                                <button type="submit">+</button>
+                                            </form>
+
+                                        </div>
+                                    </div>
+
+                                    <div class="cart-item-bottom">
+
+                                        <span class="cart-item-price">
+                                            ₹<%= Number(product.price).toLocaleString("en-IN") %>
+                                        </span>
+
+                                        <form
+                                            action="/cart/remove/<%= product.id %>"
+                                            method="POST"
+                                        >
+                                            <button type="submit" class="cart-remove-btn">
+                                                Remove
+                                            </button>
+                                        </form>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="cart-item-subtotal">
+                                    <span>Subtotal</span>
+                                    <strong>
+                                        ₹<%= (Number(product.price) * Number(product.quantity)).toLocaleString("en-IN") %>
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        <% }) %>
+
+                        <a href="/products" class="continue-shopping">
+                            ← Continue Shopping
+                        </a>
+
+                    </div>
 
 
-                        <form
-                            action="/cart/remove/<%= product.id %>"
-                            method="POST"
-                        >
+                    <!-- ORDER SUMMARY -->
+                    <div class="col-lg-4">
 
-                            <button
-                                type="submit"
-                                class="btn btn-danger"
-                            >
-                                Remove
-                            </button>
+                        <div class="cart-summary">
 
-                        </form>
+                            <p class="shop-subtitle">ORDER OVERVIEW</p>
+
+                            <h2>Order Summary</h2>
+
+                            <div class="summary-line">
+                                <span>Items</span>
+                                <span><%= cart.length %></span>
+                            </div>
+
+                            <div class="summary-line">
+                                <span>Subtotal</span>
+                                <span>₹<%= Number(total).toLocaleString("en-IN") %></span>
+                            </div>
+
+                            <div class="summary-line">
+                                <span>Shipping</span>
+                                <span>Calculated at checkout</span>
+                            </div>
+
+                            <div class="summary-divider"></div>
+
+                            <div class="summary-total">
+                                <span>Total</span>
+                                <strong>₹<%= Number(total).toLocaleString("en-IN") %></strong>
+                            </div>
+
+                            <a href="/checkout" class="btn checkout-btn">
+                                Proceed to Checkout →
+                            </a>
+
+                            <p class="secure-note">
+                                A little more beautiful, a lot more you.
+                            </p>
+
+                        </div>
 
                     </div>
 
                 </div>
 
-            <% }) %>
+            <% } %>
+
+        </div>
+
+    </section>
 
 
-            <div class="card mt-4">
+    <!-- FOOTER -->
+    <footer class="elora-footer">
 
-                <div class="card-body">
+        <div class="container">
 
-                    <h4>
-                        Total: ₹<%= total %>
-                    </h4>
+            <div class="row g-4">
 
-                    <a href="/checkout" class="btn btn-primary">
-                        Proceed to Checkout
-                    </a>
+                <div class="col-md-4">
+                    <h2>ÉLORA.</h2>
+                    <p>A curated shopping experience<br>for everyday living.</p>
+                </div>
 
+                <div class="col-md-4">
+                    <h5>EXPLORE</h5>
+                    <a href="/">Home</a>
+                    <a href="/products">Shop</a>
+                    <a href="/cart">Shopping Bag</a>
+                </div>
+
+                <div class="col-md-4">
+                    <h5>YOUR ACCOUNT</h5>
+                    <a href="/login">Login</a>
+                    <a href="/register">Create Account</a>
+                    <a href="/my-orders">My Orders</a>
                 </div>
 
             </div>
 
+            <div class="footer-bottom">
+                © 2026 ÉLORA. All rights reserved.
+            </div>
 
-        <% } %>
+        </div>
 
-    </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
-
 </html>
